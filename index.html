@@ -12,11 +12,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=10" />
-  <link rel="stylesheet" href="composer.css?v=6" />
+  <link rel="stylesheet" href="composer.css?v=20261127" />
   <link rel="stylesheet" href="mobile.css?v=6" />
   <link rel="stylesheet" href="theme.css?v=6" />
   <link rel="stylesheet" href="ui-v2.css?v=11-pc-settings" />
-  <link rel="stylesheet" href="capture-v3.css?v=7" />
+  <link rel="stylesheet" href="capture-v3.css?v=20261127" />
 </head>
 <body>
   <header class="app-header">
@@ -126,6 +126,14 @@ B: 1,300 위까지 보는 분위기고 floating formula면 최소 +70 정도는 
         <button class="speaker-add-btn next" id="addNextMessageBtn" type="button">+ 다음 화자 자동</button>
       </div>
       <div id="structuredMessageList" class="structured-message-list"></div>
+      <div class="composer-bottom-bar">
+        <label for="nextSpeaker">다음 화자</label>
+        <select id="nextSpeaker" aria-label="추가할 메시지의 화자"><option value="A">A · 나</option><option value="B">B · 상대</option></select>
+        <button class="btn primary" id="addSelectedMessageBtn" type="button">+ 입력칸 추가</button>
+        <button class="btn secondary" id="archiveSaveBtn" type="button">아카이브 저장</button>
+        <button class="btn ghost" id="archiveOpenBtn" type="button">아카이브 열기</button>
+      </div>
+      <p class="composer-archive-note">아카이브는 현재 브라우저에 보관됩니다. 대화 제목으로 구분해 다시 열 수 있습니다.</p>
       <p class="input-shortcut">개별 수정도 가능합니다. 메시지 입력 중 Ctrl+Enter(맥은 ⌘+Enter)를 누르면 반대 화자의 다음 메시지 칸이 바로 추가됩니다.</p>
       <button id="addMessageBtn" type="button" hidden aria-hidden="true"></button>
 
@@ -252,10 +260,11 @@ B: 1,300 위까지 보는 분위기고 floating formula면 최소 +70 정도는 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="app.js?v=10"></script>
-  <script src="composer.js"></script>
+  <script src="app.js?v=20261127"></script>
+  <script src="composer.js?v=20261127"></script>
   <script src="mobile.js?v=2"></script>
-  <script src="ui-v2.js?v=7"></script>
-  <script src="capture-v3.js?v=8"></script>
+  <script src="ui-v2.js?v=20261127"></script>
+  <script src="capture-v3.js?v=20261127"></script>
 </body>
 </html>
+

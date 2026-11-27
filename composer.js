@@ -13,7 +13,7 @@
 
   function participantLabel(speaker) {
     const name = speaker === 'A' ? (els.nameA.value || 'A') : (els.nameB.value || 'B');
-    return speaker === 'A' ? `나 · ${name}` : `상대 · ${name}`;
+    return speaker === 'A' ? `A · ${name} (나)` : `B · ${name} (상대)`;
   }
 
   function syncLegacyText() {
@@ -113,6 +113,7 @@
       mine.className = `speaker-choice${msg.speaker === 'A' ? ' active a' : ''}`;
       mine.textContent = participantLabel('A');
       mine.title = '이 메시지를 내 메시지로 설정';
+      mine.setAttribute('aria-pressed', String(msg.speaker === 'A'));
       mine.addEventListener('click', () => setSpeaker(index, 'A'));
 
       const theirs = document.createElement('button');
@@ -120,6 +121,7 @@
       theirs.className = `speaker-choice${msg.speaker === 'B' ? ' active b' : ''}`;
       theirs.textContent = participantLabel('B');
       theirs.title = '이 메시지를 상대방 메시지로 설정';
+      theirs.setAttribute('aria-pressed', String(msg.speaker === 'B'));
       theirs.addEventListener('click', () => setSpeaker(index, 'B'));
       speakerSegment.append(mine, theirs);
 
@@ -163,7 +165,12 @@
       const del = document.createElement('button');
       del.type = 'button'; del.className = 'mini-tool delete'; del.textContent = '×'; del.title = '메시지 삭제';
       del.addEventListener('click', () => removeMessage(index));
-      tools.append(up, down, del);
+      const insert = document.createElement('button');
+      insert.type = 'button'; insert.className = 'mini-tool'; insert.textContent = '+';
+      insert.title = '이 메시지 바로 아래에 입력칸 추가';
+      insert.setAttribute('aria-label', insert.title);
+      insert.addEventListener('click', () => addStructuredMessage(msg.speaker === 'A' ? 'B' : 'A', index));
+      tools.append(insert, up, down, del);
 
       const meta = document.createElement('div');
       meta.className = 'structured-message-meta';
@@ -180,6 +187,11 @@
   }
 
   addMineBtn.addEventListener('click', () => addStructuredMessage('A'));
+  document.getElementById('addSelectedMessageBtn').addEventListener('click', () => {
+    addStructuredMessage(document.getElementById('nextSpeaker').value);
+  });
+  document.getElementById('archiveSaveBtn').addEventListener('click', saveDraft);
+  document.getElementById('archiveOpenBtn').addEventListener('click', loadDraft);
   addTheirsBtn.addEventListener('click', () => addStructuredMessage('B'));
   addNextBtn.addEventListener('click', () => {
     const lastSpeaker = state.messages.at(-1)?.speaker || 'B';
@@ -276,3 +288,4 @@
   refreshParticipantFallbacks();
   renderPreview();
 })();
+

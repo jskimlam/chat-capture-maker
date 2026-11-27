@@ -142,7 +142,9 @@
 
     state.messages.forEach((msg, i) => {
       const mine = msg.speaker === 'A';
-      const first = i === 0 || state.messages[i - 1].speaker !== msg.speaker;
+      const previous = state.messages[i - 1];
+      const pause = previous ? (minutesOfDay(msg.time) - minutesOfDay(previous.time) + 1440) % 1440 : 0;
+      const first = i === 0 || previous.speaker !== msg.speaker || pause >= 5;
 
       if (centeredTime && wechatNeedsTimeStamp(i)) {
         const separator = document.createElement('div');
@@ -160,7 +162,7 @@
       const showKakaoAvatar = state.platform === 'kakao' && !mine;
       const showWechatAvatar = state.platform === 'wechat';
       const showAvatar = showKakaoAvatar || showWechatAvatar;
-      const avatar = showAvatar ? (first ? makeSideAvatar(msg.speaker) : makeSpacer()) : null;
+      const avatar = showAvatar ? (first || showWechatAvatar ? makeSideAvatar(msg.speaker) : makeSpacer()) : null;
 
       const stack = document.createElement('div');
       stack.className = 'message-stack';
@@ -182,7 +184,7 @@
       bubble.append(text);
 
       const inBubbleMeta = state.platform === 'whatsapp' || state.platform === 'telegram';
-      if (inBubbleMeta && groupEnds[i]) bubble.append(makeMeta(msg, mine));
+      if (inBubbleMeta) bubble.append(makeMeta(msg, mine));
       line.append(bubble);
       if (!inBubbleMeta && !centeredTime && groupEnds[i]) line.append(makeOutsideMeta(msg, mine));
       stack.append(line);
@@ -245,3 +247,4 @@
   const onScheme = () => { if (previewTheme === 'auto') renderPreview(); };
   if (media.addEventListener) media.addEventListener('change', onScheme); else if (media.addListener) media.addListener(onScheme);
 })();
+

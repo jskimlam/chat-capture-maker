@@ -59,3 +59,15 @@
   .draft-item-actions{display:grid;grid-template-columns:1fr auto}
   .draft-item-actions .btn{min-height:42px}
 }
+
+
+/* Writing controls remain adjacent to the conversation, including on phones. */
+.composer-bottom-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:12px;border:1px solid var(--line,#34445e);border-radius:12px;background:var(--panel,#111c2d)}
+.composer-bottom-bar label{font-size:12px;font-weight:700}
+.composer-bottom-bar select{width:auto;min-width:90px;min-height:40px}
+.composer-bottom-bar .btn{min-height:40px}
+.composer-archive-note{font-size:11px;color:#879ab2;line-height:1.5;margin:8px 0}
+.structured-message textarea{min-height:88px;font-size:14px}
+@media(max-width:720px){.composer-bottom-bar{display:grid;grid-template-columns:auto 1fr 1fr}.composer-bottom-bar #addSelectedMessageBtn{grid-column:3}.composer-bottom-bar #archiveSaveBtn{grid-column:1/3}.composer-bottom-bar #archiveOpenBtn{grid-column:3}.speaker-segment{min-width:0}.speaker-choice{min-height:36px}.structured-message textarea{font-size:16px}}
+html[data-app-theme="light"] .composer-bottom-bar{background:#f5f7fc;color:#26344a;border-color:#d6deea}
+

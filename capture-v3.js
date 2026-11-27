@@ -411,7 +411,7 @@
     const byHeight = maxOutputHeight / Math.max(1, height);
     const byPixels = Math.sqrt(maxPixels / Math.max(1, width * height));
     const scale = Math.min(preferred, byWidth, byHeight, byPixels);
-    return Number.isFinite(scale) && scale > 0 ? Math.max(0.15, scale) : 1;
+    return Number.isFinite(scale) && scale > 0 ? scale : 1;
   }
 
   function buildCaptureClone(full) {
@@ -498,13 +498,38 @@
     await nextFrame();
   }
 
+  // Mobile's edit tab hides the preview. Measure it off-screen at its real
+  // available width, then restore the tab without changing focus or scroll.
+  function buildMeasuredClone(full) {
+    const host = els.captureTarget.closest('.preview-column');
+    const savedStyle = host?.getAttribute('style');
+    const hidden = !els.captureTarget.getBoundingClientRect().width;
+    try {
+      if (hidden && host) {
+        const width = Math.max(280, Math.min(430, document.documentElement.clientWidth - 24));
+        for (const [key, value] of Object.entries({display:'block',position:'absolute',left:'-10000px',top:'0',width:`${width}px`,visibility:'hidden'})) {
+          host.style.setProperty(key, value, 'important');
+        }
+      }
+      const result = buildCaptureClone(full);
+      // Visibility inherited from the measurement host must not blank exports.
+      if (hidden) [result.clone, ...result.clone.querySelectorAll('*')].forEach(node => node.style.setProperty('visibility','visible','important'));
+      return result;
+    } finally {
+      if (hidden && host) {
+        if (savedStyle === null) host.removeAttribute('style');
+        else host.setAttribute('style', savedStyle);
+      }
+    }
+  }
+
   createCaptureCanvas = async function(full) {
     if (typeof html2canvas === 'undefined') throw new Error('캡처 라이브러리를 불러오지 못했습니다.');
 
     applyDateVisibility();
     applyTimeVisibility();
     await waitForFonts();
-    const { stage, clone, cloneScroll } = buildCaptureClone(Boolean(full));
+    const { stage, clone, cloneScroll } = buildMeasuredClone(Boolean(full));
 
     try {
       await waitForImages(clone);
@@ -523,6 +548,10 @@
       const height = Math.max(1, Math.ceil(rect.height));
 
       if (full && cloneScroll) {
+        const last = clone.querySelector('.message-row:last-child');
+        if (last && last.getBoundingClientRect().bottom > cloneScroll.getBoundingClientRect().bottom + 1) {
+          throw new Error('마지막 메시지가 캡처 범위를 벗어났습니다. 다시 시도해 주세요.');
+        }
         const contentBottom = cloneScroll.getBoundingClientRect().bottom;
         const composerTop = clone.querySelector('.composer-bar')?.getBoundingClientRect().top || contentBottom;
         if (contentBottom > composerTop + 2) {
@@ -548,6 +577,8 @@
         imageTimeout: 4000,
         removeContainer: true
       });
+
+      if (!canvas.width || !canvas.height) throw new Error('이미지 크기를 계산하지 못했습니다. 다시 시도해 주세요.');
 
       canvas.dataset.captureMode = full ? 'full' : 'screen';
       canvas.dataset.captureScale = String(scale);
@@ -593,3 +624,4 @@
   if (els.mockupToggle) els.mockupToggle.checked = false;
   if (els.mockupMark) els.mockupMark.style.display = 'none';
 })();
+

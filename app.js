@@ -762,39 +762,21 @@ function migrateLegacyDraft() {
 
 function saveDraft() {
   const draft = buildCurrentDraft();
-  const id = String(Date.now());
-  const savedAt = Date.now();
-  let index = getDraftIndex();
-  let removed = 0;
-
-  const tryWrite = () => {
-    localStorage.setItem(DRAFT_PREFIX + id, JSON.stringify(draft));
-    const next = [draftMetaFromPayload(id, draft, savedAt), ...index.filter((x) => x.id !== id)];
-    const overflow = next.slice(MAX_DRAFTS);
-    setDraftIndex(next);
-    overflow.forEach((item) => localStorage.removeItem(DRAFT_PREFIX + item.id));
-  };
-
-  while (true) {
-    try {
-      tryWrite();
-      break;
-    } catch (err) {
-      const oldest = index.pop();
-      if (!oldest) {
-        localStorage.removeItem(DRAFT_PREFIX + id);
-        showToast('저장 공간이 부족합니다. 프로필 이미지를 줄이거나 오래된 저장본을 삭제해 주세요.');
-        return;
-      }
-      localStorage.removeItem(DRAFT_PREFIX + oldest.id);
-      removed += 1;
-    }
+  const id = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : String(Date.now());
+  const index = getDraftIndex();
+  if (index.length >= MAX_DRAFTS) {
+    showToast('아카이브가 20개 찼습니다. 불러오기에서 필요 없는 저장본을 직접 정리해 주세요.');
+    return;
   }
-
-  const title = draft.fields.chatTitle || draft.fields.nameB || '새 대화';
-  showToast(removed
-    ? '"' + title + '" 저장 완료 · 공간 확보를 위해 오래된 ' + removed + '개 삭제'
-    : '"' + title + '" 저장 완료 · 불러오기에서 선택할 수 있습니다.');
+  try {
+    localStorage.setItem(DRAFT_PREFIX + id, JSON.stringify(draft));
+    setDraftIndex([draftMetaFromPayload(id, draft), ...index]);
+  } catch (err) {
+    localStorage.removeItem(DRAFT_PREFIX + id);
+    showToast('저장 공간이 부족합니다. 기존 아카이브는 그대로 보관했습니다.');
+    return;
+  }
+  showToast('"' + (draft.fields.chatTitle || '새 대화') + '" 아카이브 저장 완료');
 }
 
 function formatDraftSavedAt(timestamp) {
@@ -1062,7 +1044,7 @@ function setCapturePreviewMode(mode = 'fit') {
   dialog.classList.toggle('capture-preview-actual', actual);
 
   if (els.capturePreviewZoomBtn) {
-    els.capturePreviewZoomBtn.textContent = actual ? '화면 맞춤' : '원본 크기';
+    els.capturePreviewZoomBtn.textContent = actual ? '한눈에 보기' : '스크롤로 보기';
     els.capturePreviewZoomBtn.setAttribute('aria-pressed', String(actual));
   }
 
@@ -1099,10 +1081,11 @@ async function openCapturePreview(canvas) {
     const sizeText = cssWidth && cssHeight
       ? `${cssWidth} × ${cssHeight}px 화면 · PNG ${canvas.width} × ${canvas.height}px`
       : `PNG ${canvas.width} × ${canvas.height}px`;
-    els.capturePreviewMeta.textContent = sizeText + ' · 저장 전 전체 이미지를 확인하세요.';
+    const scaled = Number(canvas.dataset.captureScale || 1) < 1;
+    els.capturePreviewMeta.textContent = sizeText + (scaled ? ' · 긴 대화를 모두 담기 위해 해상도를 자동 조정했습니다.' : ' · 아래로 스크롤해 마지막 대화까지 확인하세요.');
   }
 
-  setCapturePreviewMode('fit');
+  setCapturePreviewMode('actual');
 
   if (els.capturePreviewDialog && !els.capturePreviewDialog.open) {
     els.capturePreviewDialog.showModal();
@@ -1193,3 +1176,4 @@ function showToast(text) {
 }
 
 initDefaults();
+
